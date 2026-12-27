@@ -47,11 +47,10 @@ def search_kegg_compound(compound_name):
     print("STEP 1: KEGG Compound Search")
     print(f"{'='*70}")
 
-    # KEGG's /list/organism endpoint is currently unstable (HTTP 400).
-    # We bypass organism-dependent initialization by using a direct client.
-    k = KEGG(verbose=False)
-    # Manually clear the organism list to prevent the client from fetching it.
-    k.organism = ""
+    k = KEGG()
+    # Disable organism list check if possible by setting organism to None
+    # or handling the specific failure.
+    k.organism = None
 
     print(f"Searching KEGG for: {compound_name}")
 
@@ -81,9 +80,10 @@ def search_kegg_compound(compound_name):
         return k, kegg_id
 
     except Exception as e:
-        # If the error is due to the organism list request, provide a clear message.
-        if "400" in str(e) or "organism" in str(e).lower():
-            print(f"✗ Error: KEGG rejected the request. This may be due to unstable API endpoints. Details: {e}")
+        outdated = outdated_kegg_client()
+        if outdated and "400" in str(e):
+            print(f"✗ Error: KEGG rejects the request. This is often due to an outdated bioservices version ({outdated}).")
+            print("  Try upgrading with: uv pip install bioservices==1.16.1")
         else:
             print(f"✗ Error: {e}")
         return k, None
