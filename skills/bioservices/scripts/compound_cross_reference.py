@@ -50,6 +50,7 @@ def search_kegg_compound(compound_name):
     # KEGG's /list/organism endpoint is currently unstable (HTTP 400).
     # We bypass organism-dependent initialization by using a direct client.
     k = KEGG(verbose=False)
+    # Manually clear the organism list to prevent the client from fetching it.
     k.organism = ""
 
     print(f"Searching KEGG for: {compound_name}")
