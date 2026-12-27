@@ -82,8 +82,8 @@ def search_kegg_compound(compound_name):
     except Exception as e:
         outdated = outdated_kegg_client()
         if outdated and "400" in str(e):
-            print(f"✗ Error: KEGG rejects the request. This is often due to an outdated bioservices version ({outdated}).")
-            print("  Try upgrading with: uv pip install bioservices==1.16.1")
+            print(f"✗ Error: KEGG rejects the request. This often happens with bioservices {outdated}. "
+                  "Upgrade with: uv pip install bioservices==1.16.1")
         else:
             print(f"✗ Error: {e}")
         return k, None
