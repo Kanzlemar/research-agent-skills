@@ -81,7 +81,11 @@ def search_kegg_compound(compound_name):
         return k, kegg_id
 
     except Exception as e:
-        print(f"✗ Error: {e}")
+        # If the error is due to the organism list request, provide a clear message.
+        if "400" in str(e) or "organism" in str(e).lower():
+            print(f"✗ Error: KEGG rejected the request. This may be due to unstable API endpoints. Details: {e}")
+        else:
+            print(f"✗ Error: {e}")
         return k, None
 
 
