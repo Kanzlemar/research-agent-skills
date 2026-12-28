@@ -39,6 +39,8 @@ def outdated_kegg_client():
     version = str(getattr(bioservices, "version", ""))
     numbers = tuple(int(n) for n in re.findall(r"\d+", version)[:3])
     return version if numbers and numbers < (1, 16, 1) else None
+
+
 def search_kegg_compound(compound_name):
     """Search KEGG for compound by name."""
     from bioservices import KEGG
@@ -48,9 +50,9 @@ def search_kegg_compound(compound_name):
     print(f"{'='*70}")
 
     k = KEGG()
-    # Disable organism list check if possible by setting organism to None
-    # or handling the specific failure.
-    k.organism = None
+    # Disable organism list pre-fetching to avoid HTTP 400 on KEGG
+    if hasattr(k, "organism"):
+        k.organism = None
 
     print(f"Searching KEGG for: {compound_name}")
 
@@ -81,9 +83,9 @@ def search_kegg_compound(compound_name):
 
     except Exception as e:
         outdated = outdated_kegg_client()
-        if outdated and "400" in str(e):
-            print(f"✗ Error: KEGG rejects the request. This often happens with bioservices {outdated}. "
-                  "Upgrade with: uv pip install bioservices==1.16.1")
+        if outdated and isinstance(e, AttributeError):
+            print(f"✗ Error: KEGG rejects the organism list request that bioservices {outdated} sends before a "
+                  "search. Upgrade with: uv pip install bioservices==1.16.1")
         else:
             print(f"✗ Error: {e}")
         return k, None
