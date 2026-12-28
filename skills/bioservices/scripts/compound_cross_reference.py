@@ -33,7 +33,10 @@ def outdated_kegg_client():
 
     Releases before 1.16.1 request KEGG's organism list before each search and
     cannot handle the HTTP 400 that KEGG now answers.
-    """
+    k = KEGG()
+    # Disable organism list cache to avoid HTTP 400 on newer KEGG API
+    if hasattr(k, "organism_list"):
+        k.organism_list = []
     import bioservices
 
     version = str(getattr(bioservices, "version", ""))
@@ -50,9 +53,6 @@ def search_kegg_compound(compound_name):
     print(f"{'='*70}")
 
     k = KEGG()
-    # Disable organism list pre-fetching to avoid HTTP 400 on KEGG
-    if hasattr(k, "organism"):
-        k.organism = None
 
     print(f"Searching KEGG for: {compound_name}")
 
