@@ -35,6 +35,8 @@ def outdated_kegg_client():
     cannot handle the HTTP 400 that KEGG now answers.
     k = KEGG()
     # Disable organism list cache to avoid HTTP 400 on newer KEGG API
+    k.organism_list = []
+    # Disable organism list cache to avoid HTTP 400 on newer KEGG API
     if hasattr(k, "organism_list"):
         k.organism_list = []
     import bioservices
